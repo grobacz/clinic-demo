@@ -1,0 +1,522 @@
+type Query {
+  node(id: ID!): Node
+  appointment(id: ID!): Appointment
+  appointmentEvents(appointmentId: String!, from: String, to: String): AppointmentEventCursorConnection
+  availableSlots(physicianId: String!, from: String!, to: String!): AvailableSlotCursorConnection
+  conflicts(physicianId: String!, status: String): ConflictCursorConnection
+  doctrineAppointment(id: ID!): DoctrineAppointment
+  doctrineAppointments(
+    "Returns the first n elements from the list."
+    first: Int
+
+    "Returns the last n elements from the list."
+    last: Int
+
+    "Returns the elements in the list that come before the specified cursor."
+    before: String
+
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+  ): DoctrineAppointmentCursorConnection
+  doctrineAppointmentEvent(id: ID!): DoctrineAppointmentEvent
+  doctrineAppointmentEvents(
+    "Returns the first n elements from the list."
+    first: Int
+
+    "Returns the last n elements from the list."
+    last: Int
+
+    "Returns the elements in the list that come before the specified cursor."
+    before: String
+
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+  ): DoctrineAppointmentEventCursorConnection
+  doctrineAppointmentSlot(id: ID!): DoctrineAppointmentSlot
+  doctrineAppointmentSlots(
+    "Returns the first n elements from the list."
+    first: Int
+
+    "Returns the last n elements from the list."
+    last: Int
+
+    "Returns the elements in the list that come before the specified cursor."
+    before: String
+
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+  ): DoctrineAppointmentSlotCursorConnection
+  doctrineAvailabilityException(id: ID!): DoctrineAvailabilityException
+  doctrineAvailabilityExceptions(
+    "Returns the first n elements from the list."
+    first: Int
+
+    "Returns the last n elements from the list."
+    last: Int
+
+    "Returns the elements in the list that come before the specified cursor."
+    before: String
+
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+  ): DoctrineAvailabilityExceptionCursorConnection
+  doctrineAvailabilityRule(id: ID!): DoctrineAvailabilityRule
+  doctrineAvailabilityRules(
+    "Returns the first n elements from the list."
+    first: Int
+
+    "Returns the last n elements from the list."
+    last: Int
+
+    "Returns the elements in the list that come before the specified cursor."
+    before: String
+
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+  ): DoctrineAvailabilityRuleCursorConnection
+  doctrineConflict(id: ID!): DoctrineConflict
+  doctrineConflicts(
+    "Returns the first n elements from the list."
+    first: Int
+
+    "Returns the last n elements from the list."
+    last: Int
+
+    "Returns the elements in the list that come before the specified cursor."
+    before: String
+
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+  ): DoctrineConflictCursorConnection
+  doctrinePhysician(id: ID!): DoctrinePhysician
+  doctrinePhysicians(
+    "Returns the first n elements from the list."
+    first: Int
+
+    "Returns the last n elements from the list."
+    last: Int
+
+    "Returns the elements in the list that come before the specified cursor."
+    before: String
+
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+  ): DoctrinePhysicianCursorConnection
+}
+
+"A node, according to the Relay specification."
+interface Node {
+  "The id of this node."
+  id: ID!
+}
+
+type Appointment implements Node {
+  id: ID!
+  _id: String!
+  slotId: String!
+  patientName: String!
+  patientEmail: String!
+  idempotencyKey: String!
+  createdAt: String!
+}
+
+"Cursor connection for AppointmentEvent."
+type AppointmentEventCursorConnection {
+  edges: [AppointmentEventEdge]
+  pageInfo: AppointmentEventPageInfo!
+  totalCount: Int!
+}
+
+"Edge of AppointmentEvent."
+type AppointmentEventEdge {
+  node: AppointmentEvent
+  cursor: String!
+}
+
+type AppointmentEvent implements Node {
+  id: ID!
+  _id: Int!
+  appointmentId: String!
+  type: String!
+  payload: Iterable!
+  recordedAt: String!
+}
+
+"The `Iterable` scalar type represents an array or a Traversable with any kind of data."
+scalar Iterable
+
+"Information about the current page."
+type AppointmentEventPageInfo {
+  endCursor: String
+  startCursor: String
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+}
+
+"Cursor connection for AvailableSlot."
+type AvailableSlotCursorConnection {
+  edges: [AvailableSlotEdge]
+  pageInfo: AvailableSlotPageInfo!
+  totalCount: Int!
+}
+
+"Edge of AvailableSlot."
+type AvailableSlotEdge {
+  node: AvailableSlot
+  cursor: String!
+}
+
+type AvailableSlot implements Node {
+  id: ID!
+  _id: String!
+  physicianId: String!
+  startTime: String!
+  endTime: String!
+  version: Int!
+  status: String!
+}
+
+"Information about the current page."
+type AvailableSlotPageInfo {
+  endCursor: String
+  startCursor: String
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+}
+
+"Cursor connection for Conflict."
+type ConflictCursorConnection {
+  edges: [ConflictEdge]
+  pageInfo: ConflictPageInfo!
+  totalCount: Int!
+}
+
+"Edge of Conflict."
+type ConflictEdge {
+  node: Conflict
+  cursor: String!
+}
+
+type Conflict implements Node {
+  id: ID!
+  _id: String!
+  appointmentIdA: String!
+  appointmentIdB: String!
+  detectedAt: String!
+  status: String!
+  resolvedAt: String
+}
+
+"Information about the current page."
+type ConflictPageInfo {
+  endCursor: String
+  startCursor: String
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+}
+
+type DoctrineAppointment implements Node {
+  id: ID!
+  _id: String!
+  slotId: String!
+  patientName: String!
+  patientEmail: String!
+  idempotencyKey: String!
+  createdAt: String!
+}
+
+"Cursor connection for DoctrineAppointment."
+type DoctrineAppointmentCursorConnection {
+  edges: [DoctrineAppointmentEdge]
+  pageInfo: DoctrineAppointmentPageInfo!
+  totalCount: Int!
+}
+
+"Edge of DoctrineAppointment."
+type DoctrineAppointmentEdge {
+  node: DoctrineAppointment
+  cursor: String!
+}
+
+"Information about the current page."
+type DoctrineAppointmentPageInfo {
+  endCursor: String
+  startCursor: String
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+}
+
+type DoctrineAppointmentEvent implements Node {
+  id: ID!
+  _id: Int!
+  appointmentId: String!
+  type: String!
+  payload: Iterable!
+  recordedAt: String!
+}
+
+"Cursor connection for DoctrineAppointmentEvent."
+type DoctrineAppointmentEventCursorConnection {
+  edges: [DoctrineAppointmentEventEdge]
+  pageInfo: DoctrineAppointmentEventPageInfo!
+  totalCount: Int!
+}
+
+"Edge of DoctrineAppointmentEvent."
+type DoctrineAppointmentEventEdge {
+  node: DoctrineAppointmentEvent
+  cursor: String!
+}
+
+"Information about the current page."
+type DoctrineAppointmentEventPageInfo {
+  endCursor: String
+  startCursor: String
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+}
+
+type DoctrineAppointmentSlot implements Node {
+  id: ID!
+  _id: String!
+  physicianId: String!
+  startTime: String!
+  endTime: String!
+  version: Int!
+  status: String!
+}
+
+"Cursor connection for DoctrineAppointmentSlot."
+type DoctrineAppointmentSlotCursorConnection {
+  edges: [DoctrineAppointmentSlotEdge]
+  pageInfo: DoctrineAppointmentSlotPageInfo!
+  totalCount: Int!
+}
+
+"Edge of DoctrineAppointmentSlot."
+type DoctrineAppointmentSlotEdge {
+  node: DoctrineAppointmentSlot
+  cursor: String!
+}
+
+"Information about the current page."
+type DoctrineAppointmentSlotPageInfo {
+  endCursor: String
+  startCursor: String
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+}
+
+type DoctrineAvailabilityException implements Node {
+  id: ID!
+  _id: String!
+  physicianId: String!
+  date: String!
+  reason: String
+  available: Boolean!
+}
+
+"Cursor connection for DoctrineAvailabilityException."
+type DoctrineAvailabilityExceptionCursorConnection {
+  edges: [DoctrineAvailabilityExceptionEdge]
+  pageInfo: DoctrineAvailabilityExceptionPageInfo!
+  totalCount: Int!
+}
+
+"Edge of DoctrineAvailabilityException."
+type DoctrineAvailabilityExceptionEdge {
+  node: DoctrineAvailabilityException
+  cursor: String!
+}
+
+"Information about the current page."
+type DoctrineAvailabilityExceptionPageInfo {
+  endCursor: String
+  startCursor: String
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+}
+
+type DoctrineAvailabilityRule implements Node {
+  id: ID!
+  _id: String!
+  physicianId: String!
+  dayOfWeek: Int!
+  startTime: String!
+  endTime: String!
+  validFrom: String!
+  validTo: String
+}
+
+"Cursor connection for DoctrineAvailabilityRule."
+type DoctrineAvailabilityRuleCursorConnection {
+  edges: [DoctrineAvailabilityRuleEdge]
+  pageInfo: DoctrineAvailabilityRulePageInfo!
+  totalCount: Int!
+}
+
+"Edge of DoctrineAvailabilityRule."
+type DoctrineAvailabilityRuleEdge {
+  node: DoctrineAvailabilityRule
+  cursor: String!
+}
+
+"Information about the current page."
+type DoctrineAvailabilityRulePageInfo {
+  endCursor: String
+  startCursor: String
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+}
+
+type DoctrineConflict implements Node {
+  id: ID!
+  _id: String!
+  appointmentIdA: String!
+  appointmentIdB: String!
+  detectedAt: String!
+  status: String!
+  resolvedAt: String
+}
+
+"Cursor connection for DoctrineConflict."
+type DoctrineConflictCursorConnection {
+  edges: [DoctrineConflictEdge]
+  pageInfo: DoctrineConflictPageInfo!
+  totalCount: Int!
+}
+
+"Edge of DoctrineConflict."
+type DoctrineConflictEdge {
+  node: DoctrineConflict
+  cursor: String!
+}
+
+"Information about the current page."
+type DoctrineConflictPageInfo {
+  endCursor: String
+  startCursor: String
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+}
+
+type DoctrinePhysician implements Node {
+  id: ID!
+  _id: String!
+  name: String!
+  timezone: String!
+}
+
+"Cursor connection for DoctrinePhysician."
+type DoctrinePhysicianCursorConnection {
+  edges: [DoctrinePhysicianEdge]
+  pageInfo: DoctrinePhysicianPageInfo!
+  totalCount: Int!
+}
+
+"Edge of DoctrinePhysician."
+type DoctrinePhysicianEdge {
+  node: DoctrinePhysician
+  cursor: String!
+}
+
+"Information about the current page."
+type DoctrinePhysicianPageInfo {
+  endCursor: String
+  startCursor: String
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+}
+
+type Mutation {
+  "Books a Appointment."
+  bookAppointment(input: bookAppointmentInput!): bookAppointmentPayload
+
+  "Cancels a Appointment."
+  cancelAppointment(input: cancelAppointmentInput!): cancelAppointmentPayload
+
+  "Creates a DoctrineAppointment."
+  createDoctrineAppointment(input: createDoctrineAppointmentInput!): createDoctrineAppointmentPayload
+
+  "Deletes a DoctrineAppointment."
+  deleteDoctrineAppointment(input: deleteDoctrineAppointmentInput!): deleteDoctrineAppointmentPayload
+
+  "Resolves a DoctrineConflict."
+  resolveDoctrineConflict(input: resolveDoctrineConflictInput!): resolveDoctrineConflictPayload
+}
+
+"Books a Appointment."
+input bookAppointmentInput {
+  id: ID!
+  physicianId: String!
+  slotId: String!
+  patientName: String!
+  patientEmail: String!
+  idempotencyKey: String!
+  expectedVersion: Int!
+  _id: String
+  clientMutationId: String
+}
+
+"Books a Appointment."
+type bookAppointmentPayload {
+  appointment: Appointment
+  clientMutationId: String
+}
+
+"Cancels a Appointment."
+input cancelAppointmentInput {
+  id: ID!
+  appointmentId: String!
+  clientMutationId: String
+}
+
+"Cancels a Appointment."
+type cancelAppointmentPayload {
+  appointment: Appointment
+  clientMutationId: String
+}
+
+"Creates a DoctrineAppointment."
+input createDoctrineAppointmentInput {
+  physicianId: String!
+  slotId: String!
+  patientName: String!
+  patientEmail: String!
+  idempotencyKey: String!
+  expectedVersion: Int!
+  _id: String
+  clientMutationId: String
+}
+
+"Creates a DoctrineAppointment."
+type createDoctrineAppointmentPayload {
+  doctrineAppointment: DoctrineAppointment
+  clientMutationId: String
+}
+
+"Deletes a DoctrineAppointment."
+input deleteDoctrineAppointmentInput {
+  id: ID!
+  clientMutationId: String
+}
+
+"Deletes a DoctrineAppointment."
+type deleteDoctrineAppointmentPayload {
+  doctrineAppointment: DoctrineAppointment
+  clientMutationId: String
+}
+
+"Resolves a DoctrineConflict."
+input resolveDoctrineConflictInput {
+  id: ID!
+  conflictId: String!
+  clientMutationId: String
+}
+
+"Resolves a DoctrineConflict."
+type resolveDoctrineConflictPayload {
+  doctrineConflict: DoctrineConflict
+  clientMutationId: String
+}
+

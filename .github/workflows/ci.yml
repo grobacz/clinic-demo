@@ -1,0 +1,262 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-static-analysis:
+    name: Backend Static Analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo, pdo_pgsql, redis, mbstring, xml, ctype, iconv, intl
+          coverage: none
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Run PHPStan
+        working-directory: backend
+        run: vendor/bin/phpstan analyse src --level=max
+
+      - name: Run PHP-CS-Fixer
+        working-directory: backend
+        run: vendor/bin/php-cs-fixer fix --dry-run --diff src/
+
+  backend-unit-tests:
+    name: Backend Unit Tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: clinic_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo, pdo_pgsql, redis, mbstring, xml, ctype, iconv, intl
+          coverage: none
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Create test database
+        run: |
+          PGPASSWORD=app psql -h localhost -U app -d clinic_test -c "CREATE SCHEMA IF NOT EXISTS public;"
+
+      - name: Run Doctrine migrations
+        working-directory: backend
+        env:
+          DATABASE_URL: "postgresql://app:app@localhost:5432/clinic_test?serverVersion=16&charset=utf8"
+          REDIS_HOST: localhost
+          REDIS_PORT: 6379
+        run: php bin/console doctrine:migrations:migrate --no-interaction
+
+      - name: Run unit tests
+        working-directory: backend
+        env:
+          DATABASE_URL: "postgresql://app:app@localhost:5432/clinic_test?serverVersion=16&charset=utf8"
+          REDIS_HOST: localhost
+          REDIS_PORT: 6379
+        run: php bin/phpunit tests/Unit
+
+  backend-api-tests:
+    name: Backend API Tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: clinic_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo, pdo_pgsql, redis, mbstring, xml, ctype, iconv, intl
+          coverage: none
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Create test database
+        run: |
+          PGPASSWORD=app psql -h localhost -U app -d clinic_test -c "CREATE SCHEMA IF NOT EXISTS public;"
+
+      - name: Run Doctrine migrations
+        working-directory: backend
+        env:
+          DATABASE_URL: "postgresql://app:app@localhost:5432/clinic_test?serverVersion=16&charset=utf8"
+          REDIS_HOST: localhost
+          REDIS_PORT: 6379
+        run: php bin/console doctrine:migrations:migrate --no-interaction
+
+      - name: Run API tests
+        working-directory: backend
+        env:
+          DATABASE_URL: "postgresql://app:app@localhost:5432/clinic_test?serverVersion=16&charset=utf8"
+          REDIS_HOST: localhost
+          REDIS_PORT: 6379
+        run: php bin/phpunit tests/Api
+
+  backend-integration-tests:
+    name: Backend Integration Tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: clinic_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo, pdo_pgsql, redis, mbstring, xml, ctype, iconv, intl
+          coverage: none
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Create test database
+        run: |
+          PGPASSWORD=app psql -h localhost -U app -d clinic_test -c "CREATE SCHEMA IF NOT EXISTS public;"
+
+      - name: Run Doctrine migrations
+        working-directory: backend
+        env:
+          DATABASE_URL: "postgresql://app:app@localhost:5432/clinic_test?serverVersion=16&charset=utf8"
+          REDIS_HOST: localhost
+          REDIS_PORT: 6379
+        run: php bin/console doctrine:migrations:migrate --no-interaction
+
+      - name: Run integration tests
+        working-directory: backend
+        env:
+          DATABASE_URL: "postgresql://app:app@localhost:5432/clinic_test?serverVersion=16&charset=utf8"
+          REDIS_HOST: localhost
+          REDIS_PORT: 6379
+        run: php bin/phpunit tests/Integration
+
+  frontend-web-build:
+    name: Frontend Web Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend-web/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend-web
+        run: npm ci
+
+      - name: Type check
+        working-directory: frontend-web
+        run: npx tsc --noEmit
+
+      - name: Build
+        working-directory: frontend-web
+        run: npm run build
+
+  frontend-mobile-check:
+    name: Frontend Mobile Type Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend-mobile/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend-mobile
+        run: npm ci
+
+      - name: Type check
+        working-directory: frontend-mobile
+        run: npx tsc --noEmit

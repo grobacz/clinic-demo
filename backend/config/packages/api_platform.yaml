@@ -1,0 +1,14 @@
+api_platform:
+    title: Clinic Demo API
+    version: 1.0.0
+    defaults:
+        stateless: true
+        cache_headers:
+            vary: ['Content-Type', 'Authorization', 'Origin']
+    graphql:
+        enabled: true
+    mapping:
+        paths:
+            - '%kernel.project_dir%/src/Infrastructure/Persistence/Doctrine/Entity'
+            - '%kernel.project_dir%/src/ApiResource'
+            - '%kernel.project_dir%/src/Infrastructure/ApiPlatform/Resource'
