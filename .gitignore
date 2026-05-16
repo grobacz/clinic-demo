@@ -10,3 +10,23 @@ Thumbs.db
 
 # Docker
 postgres_data/
+
+# PHP
+backend/vendor/
+backend/var/
+backend/.php-cs-fixer.cache/
+backend/.phpunit.cache/
+
+# Frontend
+frontend-web/node_modules/
+frontend-web/dist/
+frontend-web/test-results/
+frontend-mobile/node_modules/
+
+# Testing
+frontend-web/playwright-report/
+frontend-web/playwright/.cache/
+
+# Environment
+.env.local
+.env.*.local

@@ -17,7 +17,7 @@ A full-stack reference implementation of a clinic scheduling system demonstratin
 
 **Repository root**: `.`
 
-**Documentation**: All detailed documentation lives in `docs/`. Root markdown files (`PROJECT_PROPOSITION.md`, `ARCHITECTURE_PLAN.md`, `IMPLEMENTATION_PROGRESS.md`) are reduced summaries that reference the docs directory.
+**Documentation**: All detailed documentation lives in `docs/`. Root markdown files (`PROJECT_PROPOSITION.md`, `ARCHITECTURE_PLAN.md`) are reduced summaries that reference the docs directory.
 
 ---
 
@@ -45,7 +45,7 @@ A full-stack reference implementation of a clinic scheduling system demonstratin
 
 ### Step 1: Before Writing Code
 - Read the relevant section of `docs/architecture.md` to understand the actual implementation.
-- Check `docs/drift-report.md` for known deviations from the original plan.
+- Check `AGENTS.md` Known Issues section for known deviations and workarounds.
 - Check if the change affects the data model, API schema, or event flow — if so, discuss or document it first.
 
 ### Step 2: While Writing Code
@@ -91,12 +91,9 @@ php bin/phpunit tests/Concurrency
 ├── PROJECT_PROPOSITION.md        # Goals, features, scope guardrails (reduced — see docs/)
 ├── ARCHITECTURE_PLAN.md          # System design, data flow, API schema, DB design (reduced — see docs/)
 ├── AGENTS.md                     # This file — conventions, workflow, reminders
-├── IMPLEMENTATION_PROGRESS.md    # Phase tracker (reduced — see docs/)
 ├── docs/                         # Technical documentation
 │   ├── project-overview.md       # Actual project state, structure, quick start
 │   ├── architecture.md           # Real implementation architecture, API surface, data model
-│   ├── implementation-status.md  # Test matrix, verification commands, known limitations
-│   ├── drift-report.md           # Categorized gap analysis: plan vs. reality
 │   └── api-platform-graphql-input-dto-limitation.md
 ├── docker-compose.yml            # Dev environment: PHP, Nginx, Postgres, Redis, frontends
 ├── backend/                      # Symfony application
@@ -201,6 +198,15 @@ cd frontend-web && npm run dev
 
 # Mobile frontend (Expo)
 cd frontend-mobile && npx expo start
+
+# Web frontend component tests
+cd frontend-web && npm test
+
+# Web frontend E2E tests (requires running dev server)
+cd frontend-web && npm run test:e2e
+
+# Mobile frontend component tests
+cd frontend-mobile && npm test
 ```
 
 ---
@@ -230,6 +236,22 @@ cd frontend-mobile && npx expo start
 | 2026-05-02 | GitHub Actions CI workflow added | Runs PHPStan, PHP-CS-Fixer, unit/API/integration tests, and frontend type checks/builds on push/PR |
 | 2026-05-02 | Test database isolation for CI | Uses dedicated `clinic_test` database with separate PostgreSQL/Redis containers per test job |
 | 2026-05-02 | `GraphQlInputDenormalizer` added to bypass API Platform IRI resolution | API Platform's `ItemNormalizer` treats input DTO `id` fields as IRI references, causing denormalization failures. Custom normalizer at priority 64 delegates to `ObjectNormalizer` instead. See `docs/api-platform-graphql-input-dto-limitation.md` |
+| 2026-05-03 | Vitest added for web component tests | 21 component/hook tests using Testing Library + jsdom + Apollo MockedProvider |
+| 2026-05-03 | Playwright added for web E2E tests | 9 E2E tests covering navigation, simulation panel, booking flows, and SSE updates |
+| 2026-05-03 | Jest + jest-expo added for mobile component tests | 14 component tests using Testing Library React Native with custom mocks for react-native, lucide, and Apollo |
+| 2026-05-03 | Maestro mobile E2E flows added | 5 YAML test flows (physician-list, booking, simulation, error-handling, cross-client-sync) with testID selectors in RN components |
+| 2026-05-03 | CI pipeline expanded with 5 new jobs | Added concurrency tests, web component tests (Vitest), Playwright web E2E, mobile component tests (Jest), and test seeding |
+| 2026-05-03 | `SeedDataCommand` enhanced with CLI options | Added `--clear`, `--physicians`, `--slots-per-physician` flags for flexible test data generation |
+| 2026-05-03 | `run-tests.sh` script added | Unified test runner supporting `unit|api|integration|concurrency|web|web-e2e|mobile|all` targets |
+| 2026-05-03 | Domain event unit tests added | `AppointmentBookedTest`, `AppointmentCancelledTest`, `ConflictDetectedTest`, `SlotVersionIncrementedTest` — constructor and accessor tests for all 4 domain events |
+| 2026-05-03 | Domain model edge case tests added | Extended `AppointmentSlotTest` (CANCELLED slot booking, overlap edge cases, accessors), `ConflictTest` (resolve idempotency, open conflict null resolvedAt, accessors, ConflictId roundtrip), `AppointmentTest` (whitespace idempotency key, accessors), `SlotStatusTest` (value mapping, from invalid) |
+| 2026-05-03 | Redis infrastructure integration tests added | `RedisEventPublisherTest` (publishes all event types with correct channel/payload), `RedisIdempotencyStoreTest` (cache miss, invalid JSON, success/failure storage, appointment deletion fallback, custom TTL) |
+| 2026-05-03 | SSE streaming integration tests added | `SseStreamingTest` — verifies SSE endpoint returns `text/event-stream` content type, `no-cache` cache control, `keep-alive` connection, and Redis channel activity after booking |
+| 2026-05-03 | Booking edge case integration tests added | `BookingEdgeCasesTest` — re-booking after cancellation, special characters in patient name/email, idempotency replay returns same appointment |
+| 2026-05-03 | ReadApiTest extended | Added tests for: appointment not found (404), events for non-existent appointment (empty), resolved conflicts query |
+| 2026-05-03 | Web PhysicianCalendar component tests added | 10 tests using Vitest + Testing Library: loading/error/not-found/empty states, physician info rendering, slot status badges, booking modal open/close, disabled booked slots |
+| 2026-05-03 | Mobile PhysicianCalendar component tests added | 8 tests using Jest + Testing Library React Native: loading/error/not-found/empty states, physician info rendering, slots section, back button |
+| 2026-05-03 | Mobile useRealtimeUpdates hook tests added | 3 tests verifying hook invocation arguments for enabled/disabled/empty physicianId |
 
 ---
 
@@ -254,9 +276,8 @@ Before finishing any task, verify:
 - [ ] PHP-CS-Fixer passes
 - [ ] `AGENTS.md` updated if conventions/tools/structure changed
 - [ ] `docs/architecture.md` updated if architecture/data flow changed
-- [ ] `docs/drift-report.md` updated if new deviations discovered
 - [ ] `PROJECT_PROPOSITION.md` updated only if scope/goals changed
 
 ---
 
-*Last updated: 2026-05-02 — This file is a living document. Update it as the project evolves.*
+*Last updated: 2026-05-03 (test coverage expansion) — This file is a living document. Update it as the project evolves.*

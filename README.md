@@ -147,8 +147,7 @@ clinic-demo/
 ├── PROJECT_PROPOSITION.md       # Goals, features, scope guardrails
 ├── ARCHITECTURE_PLAN.md         # System design, data flow, API schema, DB design
 ├── AGENTS.md                    # Conventions, workflow, reminders for AI agents
-├── IMPLEMENTATION_PROGRESS.md   # Phase tracker for unfinished implementation work
-├── docs/                        # Technical documentation for known limitations
+├── docs/                        # Technical documentation
 │   └── api-platform-graphql-input-dto-limitation.md
 ├── docker-compose.yml           # Dev environment: PHP, Nginx, Postgres, Redis, frontends
 ├── backend/                     # Symfony application
@@ -169,9 +168,9 @@ clinic-demo/
 │   │   └── Concurrency/         # Parallel race-condition tests
 │   └── config/
 ├── frontend-web/                # React 19 + Vite
-│   └── src/components/          # PhysicianList, PhysicianCalendar
+│   └── src/components/          # PhysicianList, PhysicianCalendar, SimulationPanel
 └── frontend-mobile/             # React Native (Expo)
-    └── src/components/          # PhysicianList, PhysicianCalendar
+    └── src/components/          # PhysicianList, PhysicianCalendar, SimulationPanel
 ```
 
 ## Known Issues
@@ -185,5 +184,4 @@ clinic-demo/
 - `PROJECT_PROPOSITION.md` — Goals, features, scope guardrails
 - `ARCHITECTURE_PLAN.md` — System design, data flow, API schema, database design
 - `AGENTS.md` — Coding conventions, testing workflow, decisions log
-- `IMPLEMENTATION_PROGRESS.md` — Phase tracker with verification log
 - `docs/api-platform-graphql-input-dto-limitation.md` — API Platform GraphQL input DTO denormalization limitation and workaround
